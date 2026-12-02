@@ -1,0 +1,3 @@
+[submodule "humanoid-description"]
+	path = humanoid-description
+	url = https://github.com/limxdynamics/humanoid-description.git
