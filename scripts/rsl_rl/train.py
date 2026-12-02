@@ -38,6 +38,9 @@ parser.add_argument("--seed", type=int, default=None, help="Seed used for the en
 parser.add_argument("--max_iterations", type=int, default=None, help="RL Policy training iterations.")
 parser.add_argument("--wall_time_seconds", type=int, default=0, help="Run3 only: stop after a completed update at this soft training time limit.")
 parser.add_argument("--save_interval", type=int, default=None, help="Checkpoint interval in completed PPO iterations.")
+parser.add_argument('--run3_resume_file', default=None, help='Exact mounted Run3 checkpoint path; requires trusted SHA256.')
+parser.add_argument('--run3_resume_sha256', default=None)
+parser.add_argument('--run3_explicit_entropy_decay', action='store_true')
 parser.add_argument(
     "--distributed", action="store_true", default=False, help="Run training with multiple GPUs or nodes."
 )
@@ -143,7 +146,17 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         env = multi_agent_to_single_agent(env)
 
     # save resume path before creating a new log_dir
-    if agent_cfg.resume or agent_cfg.algorithm.class_name == "Distillation":
+    if args_cli.run3_resume_file:
+        import hashlib
+        from pathlib import Path
+        if args_cli.task != 'LimX-Oli-31dof-Run3' or not args_cli.run3_resume_sha256:
+            raise ValueError('Exact checkpoint resume requires Run3 task and trusted SHA256')
+        resume_path = str(Path(args_cli.run3_resume_file).resolve())
+        with open(resume_path, 'rb') as stream:
+            actual_sha = hashlib.file_digest(stream, 'sha256').hexdigest() if hasattr(hashlib, 'file_digest') else hashlib.sha256(stream.read()).hexdigest()
+        if actual_sha != args_cli.run3_resume_sha256:
+            raise ValueError('Resume checkpoint SHA256 mismatch')
+    elif agent_cfg.resume or agent_cfg.algorithm.class_name == "Distillation":
         resume_path = get_checkpoint_path(log_root_path, agent_cfg.load_run, agent_cfg.load_checkpoint)
 
     # wrap for video recording
@@ -167,13 +180,14 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         runner = BoundedRun3Runner(
             env, agent_cfg.to_dict(), log_dir=log_dir, device=agent_cfg.device,
             wall_time_seconds=args_cli.wall_time_seconds,
+            explicit_entropy_decay=args_cli.run3_explicit_entropy_decay,
         )
     else:
         runner = OnPolicyRunner(env, agent_cfg.to_dict(), log_dir=log_dir, device=agent_cfg.device)
     # write git state to logs
     runner.add_git_repo_to_log(__file__)
     # load the checkpoint
-    if agent_cfg.resume or agent_cfg.algorithm.class_name == "Distillation":
+    if args_cli.run3_resume_file or agent_cfg.resume or agent_cfg.algorithm.class_name == "Distillation":
         print(f"[INFO]: Loading model checkpoint from: {resume_path}")
         # load previously trained model
         runner.load(resume_path)

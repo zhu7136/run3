@@ -34,6 +34,9 @@ def run():
     parser.add_argument('--soft_seconds', type=int, default=1200)
     parser.add_argument('--num_envs', type=int, default=None)
     parser.add_argument('--iterations', type=int, default=None)
+    parser.add_argument('--resume_sha256', default=None)
+    parser.add_argument('--resume_root', default='resume_input')
+    parser.add_argument('--explicit_entropy_decay', action='store_true')
     args = parser.parse_args()
     if args.hard_seconds < 300 or not 1 <= args.soft_seconds <= args.hard_seconds - 180:
         raise ValueError('Require >=300 hard seconds and >=180 seconds save/exit reserve')
@@ -67,6 +70,21 @@ def run():
     ]
     if int(command[command.index('--num_envs') + 1]) <= 0 or int(command[command.index('--max_iterations') + 1]) <= 0:
         raise ValueError('Positive environment and iteration counts required')
+    resume_file = None
+    if args.resume_sha256:
+        if args.mode != 'train':
+            raise ValueError('Resume is supported only in train mode')
+        mount = (ROOT / args.resume_root).resolve()
+        if not mount.is_relative_to(ROOT) or not mount.is_dir():
+            raise RuntimeError('Expected checkpoint mount directory is absent')
+        candidates = [p for p in mount.rglob('*.pt') if p.is_file() and sha256(p) == args.resume_sha256]
+        if len(candidates) != 1:
+            raise RuntimeError('Expected exactly one mounted checkpoint with the trusted SHA-256')
+        resume_file = candidates[0]
+        command += ['--run3_resume_file', str(resume_file), '--run3_resume_sha256', args.resume_sha256]
+        print('RUN3_RESUME_INPUT ' + json.dumps({'sha256': args.resume_sha256, 'bytes': resume_file.stat().st_size}), flush=True)
+    if args.explicit_entropy_decay:
+        command += ['--run3_explicit_entropy_decay']
     print('RUN3_START ' + json.dumps({'commit': commit, 'asset_commit': actual_asset_commit, 'command': command, 'worker_hard_seconds': args.hard_seconds}), flush=True)
     env = os.environ.copy()
     # Do not pass personal service tokens down into the training process.
@@ -98,6 +116,8 @@ def run():
             signal.signal(sig, handler)
     if code or interrupted:
         raise RuntimeError(f'Training child failed/interrupted: exit={code}, interrupted={interrupted}')
+    if resume_file and sha256(resume_file) != args.resume_sha256:
+        raise RuntimeError('Input checkpoint changed during training')
     logs = ROOT / 'logs/rsl_rl' / ('run3_' + args.mode)
     completions = list(logs.glob('*/run3_completion.json'))
     if len(completions) != 1:
@@ -123,6 +143,8 @@ def run():
         'checkpoint_bytes': checkpoint.stat().st_size,
         'remote_persistence_verified': False,
         'evaluation_at_3mps_completed': False,
+        'resume_checkpoint_sha256': args.resume_sha256,
+        'resume_input_unchanged': bool(resume_file),
     }
     (output / 'completion.json').write_text(json.dumps(manifest, indent=2))
     print('RUN3_WORKER_COMPLETE ' + json.dumps(manifest), flush=True)
