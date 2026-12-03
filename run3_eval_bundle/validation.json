@@ -1,0 +1,19 @@
+{
+  "preparation_only": true,
+  "no_flux_submission": true,
+  "no_gpu_started": true,
+  "cpu_tests_passed": 16,
+  "cpu_test_log": "test_digest_corruption_rejected (test_log_archive.TransferTests.test_digest_corruption_rejected) ... ok\ntest_missing_chunk_rejected (test_log_archive.TransferTests.test_missing_chunk_rejected) ... ok\ntest_roundtrip_multichunk_binary (test_log_archive.TransferTests.test_roundtrip_multichunk_binary) ... ok\ntest_truncated_log_rejected (test_log_archive.TransferTests.test_truncated_log_rejected) ... ok\ntest_curving_fails_straight_gate (test_metrics.MetricsTests.test_curving_fails_straight_gate) ... ok\ntest_early_fall_is_not_survival (test_metrics.MetricsTests.test_early_fall_is_not_survival) ... ok\ntest_failed_episode_not_mixed_into_survivor_speed (test_metrics.MetricsTests.test_failed_episode_not_mixed_into_survivor_speed) ... ok\ntest_heading_wrap (test_metrics.MetricsTests.test_heading_wrap) ... ok\ntest_incomplete_cohort_visible (test_metrics.MetricsTests.test_incomplete_cohort_visible) ... ok\ntest_initial_heading_lateral_not_world_y (test_metrics.MetricsTests.test_initial_heading_lateral_not_world_y) ... ok\ntest_nonpositive_limits_rejected (test_metrics.MetricsTests.test_nonpositive_limits_rejected) ... ok\ntest_reset_does_not_overwrite_first_episode (test_metrics.MetricsTests.test_reset_does_not_overwrite_first_episode) ... ok\ntest_startup_excluded (test_metrics.MetricsTests.test_startup_excluded) ... ok\ntest_straight_pass (test_metrics.MetricsTests.test_straight_pass) ... ok\ntest_temporary_turn_not_hidden_by_final_heading (test_metrics.MetricsTests.test_temporary_turn_not_hidden_by_final_heading) ... ok\ntest_timeout_plus_termination_is_failure (test_metrics.MetricsTests.test_timeout_plus_termination_is_failure) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 0.008s\n\nOK\n",
+  "checkpoint_sha256": "7980657b7aa9808c639ee1847dd4cf5b7249dd933bfd8da4ce7ba6b2032fb7d7",
+  "actor_manual_forward_samples": 100,
+  "actor_manual_forward_max_abs_error": 0.0,
+  "local_isaaclab_available": false,
+  "gpu_integration_tested": false,
+  "result_return_channel_ready": true,
+  "github_published": false,
+  "no_new_wandb_runs": true,
+  "full_log_historical_download_verified": true,
+  "full_log_historical_bytes": 158559,
+  "result_return_codec_cpu_verified": true,
+  "result_return_gpu_end_to_end_verified": false
+}

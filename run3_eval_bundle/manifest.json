@@ -1,0 +1,21 @@
+{
+  "bundle_sha256": {
+    "EXECUTION_ZH.md": "f937a28af909ea758431ef5d7307cd80bb33cbe4fbd816738a83d73cf71ddfa5",
+    "README_ZH.md": "959b54d630930570d6b350aa128cc70a0b44ccbc7a88daa1aed33c445964e12c",
+    "evaluate.py": "aad12b6f991b474023699d3d6cfca19284ffabd45edaccbf7e3f24d3c2cf489c",
+    "log_archive.py": "89adbadc8afaf0f01bd7ab1b275d10a3e96c68a6df1f7b205a08ec4440961c49",
+    "metrics.py": "da5b7e07f3c5aebcfeae1625682936068b862d9182b47727a6b12d525dfa6abb",
+    "supervise.py": "3ea768f269c1b2a15b9419975666c7e58ee928d2e6edb2383b4a9c93c06abd10",
+    "test_log_archive.py": "dc2ab0373c18e849d719641ba5243fccdffecb3c9bcaf07a1df739dd47196da6",
+    "test_metrics.py": "8fa8c05b76103b1abe5995f9d85392484d20d64ce3b318e9b0f547d3564c1448",
+    "validation.json": "49eafc060f99c0ddfb6f2ea9412537aa13acb689866f77caa2f3558261c56d33"
+  },
+  "training_source_sha256": {
+    "scripts/rsl_rl/wrappers.py": "0013e242e3c6e5d4ecf244c146e55792d15d18811c9fbf5e85b7e6bf592916cd",
+    "run3_tools/curriculum.py": "7e659c031d3618cfcfe50d6d93dd8d2f39b75e54c13fdc524a445d8e78158710",
+    "source/limx_rl_forge/limx_rl_forge/tasks/locomotion/robots/oli/run3/config.py": "0cb6309ffb059bf72444f7e72c8847c300e018d4ed9ef8a4266f165adc175593",
+    "source/limx_rl_forge/limx_rl_forge/tasks/locomotion/robots/oli/31dof/velocity_env_cfg.py": "7914cfeddc9734916ce5f262c1269669a1d4e09314f371ec5a06c357b4c8562e",
+    "source/limx_rl_forge/limx_rl_forge/tasks/locomotion/agents/rsl_rl_ppo_cfg.py": "2ee3da91dbb24cd7158b7358984afd5d510691613d45fd9e2b8f1aa6bae420f8",
+    "source/limx_rl_forge/limx_rl_forge/assets/config/HU_D04_01.py": "244cfc054ee77abefd6e2330c8cc5eeef75e7c48e0226de25c05bdb0c02f1161"
+  }
+}
