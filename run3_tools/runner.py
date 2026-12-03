@@ -53,6 +53,8 @@ class BoundedRun3Runner(OnPolicyRunner):
             'global_completed_updates': int(self.current_learning_iteration) + 1,
             'explicit_entropy_schedule': self.entropy_schedule if self.explicit_entropy_decay else None,
             'straight_profile': getattr(self.env.unwrapped, '_run3_straight_profile', {'profile': 'baseline', 'applied': False}),
+            'turn_recovery': getattr(self.env.unwrapped, '_run3_turn_recovery', {'enabled': False}),
+            'command_input_audit': getattr(self.env.unwrapped, '_run3_command_input_audit', None),
         }
         return super().save(path, metadata)
 
@@ -122,6 +124,8 @@ class BoundedRun3Runner(OnPolicyRunner):
             'curriculum': self.env.unwrapped._run3_course.state_dict(),
             'checkpoint': str(Path(self.log_dir) / 'model_final.pt'),
             'training_success_is_not_task_success': True,
+            'command_input_audit': getattr(self.env.unwrapped, '_run3_command_input_audit', None),
+            'turn_recovery': getattr(self.env.unwrapped, '_run3_turn_recovery', {'enabled': False}),
         }
         Path(self.log_dir, 'run3_completion.json').write_text(json.dumps(summary, indent=2))
         print('RUN3_COMPLETION ' + json.dumps(summary), flush=True)

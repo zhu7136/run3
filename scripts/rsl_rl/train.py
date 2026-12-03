@@ -41,6 +41,7 @@ parser.add_argument("--save_interval", type=int, default=None, help="Checkpoint 
 parser.add_argument('--run3_resume_file', default=None, help='Exact mounted Run3 checkpoint path; requires trusted SHA256.')
 parser.add_argument('--run3_resume_sha256', default=None)
 parser.add_argument('--run3_explicit_entropy_decay', action='store_true')
+parser.add_argument('--run3_turn_recovery', action='store_true', help='Explicit bounded experiment: train nonzero yaw commands, retaining yaw-tight reward and input dimensions.')
 parser.add_argument('--run3_straight_profile', choices=('baseline', 'yaw_tight'), default='baseline',
                     help='Opt-in one-factor Run3 angular tracking reward ablation.')
 parser.add_argument(
@@ -145,8 +146,12 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     import json
     straight_profile = apply_straight_profile(env_cfg, args_cli.run3_straight_profile, args_cli.task)
     print('RUN3_STRAIGHT_PROFILE ' + json.dumps(straight_profile), flush=True)
+    from run3_tools.turn_recovery import apply_turn_recovery
+    turn_recovery = apply_turn_recovery(env_cfg, args_cli.run3_turn_recovery, args_cli.task, args_cli.run3_straight_profile)
+    print('RUN3_TURN_RECOVERY ' + json.dumps(turn_recovery), flush=True)
     env = gym.make(args_cli.task, cfg=env_cfg, render_mode="rgb_array" if args_cli.video else None)
     env.unwrapped._run3_straight_profile = straight_profile
+    env.unwrapped._run3_turn_recovery = turn_recovery
 
     # convert to single-agent instance if required by the RL algorithm
     if isinstance(env.unwrapped, DirectMARLEnv):
@@ -180,6 +185,9 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
 
     # wrap around environment for rsl-rl
     env = LimxDrlEnvWrapper(env)
+    if args_cli.run3_turn_recovery:
+        from run3_tools.turn_recovery import install_command_audit
+        install_command_audit(env)
 
     # create runner from rsl-rl
     if args_cli.task == 'LimX-Oli-31dof-Run3':

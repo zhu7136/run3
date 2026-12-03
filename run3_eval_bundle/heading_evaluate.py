@@ -16,9 +16,18 @@ def main():
     p.add_argument('--mode', choices=['probe', 'open', 'closed'], required=True)
     p.add_argument('--seed', type=int, required=True)
     p.add_argument('--wall_seconds', type=float, default=120.)
+    p.add_argument('--turn_checkpoint_sha256')
+    p.add_argument('--turn_checkpoint_iteration', type=int)
+    p.add_argument('--compact_traces', action='store_true')
     args = p.parse_args()
     from paired import verified_actor, MODELS
-    actor = verified_actor(args.checkpoint, 'yaw_tight')
+    if args.turn_checkpoint_sha256:
+        from turn_actor import load_actor
+        actor = load_actor(args.checkpoint, args.turn_checkpoint_sha256, args.turn_checkpoint_iteration)
+        checkpoint_sha = args.turn_checkpoint_sha256
+    else:
+        actor = verified_actor(args.checkpoint, 'yaw_tight')
+        checkpoint_sha = MODELS['yaw_tight']['sha256']
     if not args.execute:
         print('CPU_CHECKPOINT_VERIFIED_NO_GPU')
         return
@@ -39,6 +48,7 @@ def main():
         from wrappers import LimxDrlEnvWrapper
         from metrics import FirstEpisodeMetrics
         from heading_control import probe_verdict
+        from run3_tools.turn_recovery import install_command_audit
         cfg = parse_env_cfg('LimX-Oli-31dof-Run3', device='cuda:0', num_envs=100)
         cfg.seed = args.seed
         cfg.curriculum.velocity = None
@@ -53,6 +63,7 @@ def main():
         cfg.episode_length_s = horizon
         assert cfg.observations.policy.enable_corruption
         env = LimxDrlEnvWrapper(gym.make('LimX-Oli-31dof-Run3', cfg=cfg))
+        command_input_audit = install_command_audit(env)
         base = env.unwrapped
         robot, sensor = base.scene['robot'], base.scene['contact_forces']
         names = importlib.import_module('limx_rl_forge.tasks.locomotion.robots.oli.31dof.velocity_env_cfg').JOINT_NAMES
@@ -140,6 +151,9 @@ def main():
                              joint_dq=cpu(robot.data.joint_vel[:, joint_ids])[:8], actions=cpu(base.action_manager.action)[:8],
                              command_velocity=command[:8], yaw_reference=cpu(reference)[:8],
                              command_source_heading_error=cpu(last_error)[:8])
+                if args.compact_traces:
+                    for key in ['computed_torque_estimate', 'applied_torque_estimate', 'effort_limit', 'joint_dq']:
+                        trace.pop(key)
                 traces.append(trace)
             return done
         base.termination_manager.compute = capture_before_reset
@@ -153,17 +167,22 @@ def main():
                 if not app.is_running() or time.monotonic()-started >= args.wall_seconds:
                     stop_reason = 'wall_limit_or_app_stopped'
                     break
+                prior_traces = len(traces)
                 obs, _, _, _ = env.step(actor(obs))
+                if len(traces) > prior_traces:
+                    traces[-1]['next_policy_observation_commands'] = cpu(obs[:8, 6:9])
                 steps += 1
                 assert command_calls[0] == steps, 'Command hook must execute exactly once per environment step'
                 if steps % 200 == 0:
                     print('HEADING_HEARTBEAT', json.dumps({'mode': args.mode, 'seed': args.seed, 'steps': steps,
                                                           'active': int(collector.active.sum())}), flush=True)
         result = collector.summary()
-        result.update(mode=args.mode, seed=args.seed, checkpoint_sha256=MODELS['yaw_tight']['sha256'],
+        result.update(mode=args.mode, seed=args.seed, checkpoint_sha256=checkpoint_sha,
                       horizon_seconds=horizon, stop_reason=stop_reason, dt=base.step_dt,
                       heading_reference_initial_rad=initial_reference.tolist(), reference_reset_count=reset_count[0],
                       command_update_calls=command_calls[0], max_abs_yaw_command_rad_s=max_command[0],
+                      command_input_audit=command_input_audit,
+                      compact_traces=args.compact_traces,
                       command_cap_fraction_per_env=(cmd_saturated/np.maximum(cmd_count, 1)).tolist(),
                       joint_names=names, trace_env_ids=list(range(8)), wall_seconds=time.monotonic()-started,
                       no_optimizer_created=True, no_training_updates=True,
