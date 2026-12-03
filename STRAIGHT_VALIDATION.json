@@ -1,0 +1,43 @@
+{
+  "parent": "63d1dc2edc8bb179f61d138249d71c4056c61850",
+  "targeted_cpu_tests_passed": 44,
+  "tests": [
+    {
+      "folder": "tests",
+      "pattern": "test_run3.py",
+      "passed": 14,
+      "log": "test_failures_do_not_promote (test_run3.CurriculumTests.test_failures_do_not_promote) ... ok\ntest_invalid_counts (test_run3.CurriculumTests.test_invalid_counts) ... ok\ntest_no_promotion_during_warmup (test_run3.CurriculumTests.test_no_promotion_during_warmup) ... ok\ntest_not_enough_samples (test_run3.CurriculumTests.test_not_enough_samples) ... ok\ntest_speed_never_exceeds_three (test_run3.CurriculumTests.test_speed_never_exceeds_three) ... ok\ntest_state_roundtrip (test_run3.CurriculumTests.test_state_roundtrip) ... ok\ntest_success_promotes_one_stage (test_run3.CurriculumTests.test_success_promotes_one_stage) ... ok\ntest_terminated_episode_cannot_promote (test_run3.CurriculumTests.test_terminated_episode_cannot_promote) ... ok\ntest_upstream_task_registration_untouched (test_run3.CurriculumTests.test_upstream_task_registration_untouched) ... ok\ntest_absolute_schedule_across_resume (test_run3.ResumeScheduleTests.test_absolute_schedule_across_resume) ... ok\ntest_optimizer_restoration_verifier (test_run3.ResumeScheduleTests.test_optimizer_restoration_verifier) ... ok\ntest_resume_input_and_exact_cli_are_wired (test_run3.ResumeScheduleTests.test_resume_input_and_exact_cli_are_wired) ... ok\ntest_resume_rebases_stage_clock (test_run3.ResumeScheduleTests.test_resume_rebases_stage_clock) ... ok\ntest_schedule_floor_and_validation (test_run3.ResumeScheduleTests.test_schedule_floor_and_validation) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 3.319s\n\nOK\n"
+    },
+    {
+      "folder": "tests",
+      "pattern": "test_straight_profiles.py",
+      "passed": 14,
+      "log": "test_baseline_exact_noop (test_straight_profiles.StraightProfileTests.test_baseline_exact_noop) ... ok\ntest_bootstrap_profile_is_cli_wired_and_recorded (test_straight_profiles.StraightProfileTests.test_bootstrap_profile_is_cli_wired_and_recorded) ... ok\ntest_copy_on_write_prevents_shared_parameter_mutation (test_straight_profiles.StraightProfileTests.test_copy_on_write_prevents_shared_parameter_mutation) ... ok\ntest_heading_feedback_rejected (test_straight_profiles.StraightProfileTests.test_heading_feedback_rejected) ... ok\ntest_nonzero_lateral_command_rejected (test_straight_profiles.StraightProfileTests.test_nonzero_lateral_command_rejected) ... ok\ntest_nonzero_yaw_command_rejected (test_straight_profiles.StraightProfileTests.test_nonzero_yaw_command_rejected) ... ok\ntest_only_one_field_changes (test_straight_profiles.StraightProfileTests.test_only_one_field_changes) ... ok\ntest_other_tasks_rejected_before_mutation (test_straight_profiles.StraightProfileTests.test_other_tasks_rejected_before_mutation) ... ok\ntest_reapply_fails_instead_of_silent_override (test_straight_profiles.StraightProfileTests.test_reapply_fails_instead_of_silent_override) ... ok\ntest_reward_math_tightens_nonzero_error_without_changing_optimum (test_straight_profiles.StraightProfileTests.test_reward_math_tightens_nonzero_error_without_changing_optimum) ... ok\ntest_train_applies_profile_before_environment_creation (test_straight_profiles.StraightProfileTests.test_train_applies_profile_before_environment_creation) ... ok\ntest_unexpected_reward_baseline_rejected (test_straight_profiles.StraightProfileTests.test_unexpected_reward_baseline_rejected) ... ok\ntest_unknown_profile_rejected (test_straight_profiles.StraightProfileTests.test_unknown_profile_rejected) ... ok\ntest_worker_watchdog_covers_setup_and_only_own_child (test_straight_profiles.StraightProfileTests.test_worker_watchdog_covers_setup_and_only_own_child) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.005s\n\nOK\n"
+    },
+    {
+      "folder": "run3_eval_bundle",
+      "pattern": "test_*.py",
+      "passed": 16,
+      "log": "test_digest_corruption_rejected (test_log_archive.TransferTests.test_digest_corruption_rejected) ... ok\ntest_missing_chunk_rejected (test_log_archive.TransferTests.test_missing_chunk_rejected) ... ok\ntest_roundtrip_multichunk_binary (test_log_archive.TransferTests.test_roundtrip_multichunk_binary) ... ok\ntest_truncated_log_rejected (test_log_archive.TransferTests.test_truncated_log_rejected) ... ok\ntest_curving_fails_straight_gate (test_metrics.MetricsTests.test_curving_fails_straight_gate) ... ok\ntest_early_fall_is_not_survival (test_metrics.MetricsTests.test_early_fall_is_not_survival) ... ok\ntest_failed_episode_not_mixed_into_survivor_speed (test_metrics.MetricsTests.test_failed_episode_not_mixed_into_survivor_speed) ... ok\ntest_heading_wrap (test_metrics.MetricsTests.test_heading_wrap) ... ok\ntest_incomplete_cohort_visible (test_metrics.MetricsTests.test_incomplete_cohort_visible) ... ok\ntest_initial_heading_lateral_not_world_y (test_metrics.MetricsTests.test_initial_heading_lateral_not_world_y) ... ok\ntest_nonpositive_limits_rejected (test_metrics.MetricsTests.test_nonpositive_limits_rejected) ... ok\ntest_reset_does_not_overwrite_first_episode (test_metrics.MetricsTests.test_reset_does_not_overwrite_first_episode) ... ok\ntest_startup_excluded (test_metrics.MetricsTests.test_startup_excluded) ... ok\ntest_straight_pass (test_metrics.MetricsTests.test_straight_pass) ... ok\ntest_temporary_turn_not_hidden_by_final_heading (test_metrics.MetricsTests.test_temporary_turn_not_hidden_by_final_heading) ... ok\ntest_timeout_plus_termination_is_failure (test_metrics.MetricsTests.test_timeout_plus_termination_is_failure) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 0.019s\n\nOK\n"
+    }
+  ],
+  "native_new_revision_validated": false,
+  "gpu_budget_authorized": true,
+  "credential_name": "flux",
+  "max_gpu_tasks": 4,
+  "max_cumulative_worker_seconds": 3600,
+  "automatic_retries": 0,
+  "task_worker_seconds": 900,
+  "train_soft_seconds": 600,
+  "train_target_updates": 300,
+  "sha256": {
+    "flux/bootstrap.py": "a4737d5f39d54d00f3c6c8b44e60e3685ed71046075dc0217c8e61504f65c182",
+    "run3_tools/runner.py": "fe823bf11b41dcc4facb345837aa6e92eb340ebb320560047ba66f5c8bbd490e",
+    "scripts/rsl_rl/train.py": "c6e6565c030126eeef708a21587330b0e42f15c526f558f60418bc8d5cd94ee2",
+    "run3_tools/straight_profiles.py": "26882ee06de6a4121caf39a25efde09849a585fb63fea8844ed4ef5223f80934",
+    "tests/test_straight_profiles.py": "136bf6b162ddf9d230f8a4810413218e8cc026e9cddff66797ad36d413754f88",
+    "analyze_straight_traces.py": "6709247e4e791d7f7873ddb8d2cac7401909bbfec301e896344e1300e118e2ea",
+    "STRAIGHT_TRIAL_ZH.md": "24ed21f9f6091e0cef1c5c002afca88f7d702249ddf8b253c4d2d8287bba87b3",
+    "STRAIGHT_EXECUTION_ZH.md": "af7dfbb134942644528a0f8d9dda2dde2b8b84f071625df934f030bf365edd50"
+  }
+}

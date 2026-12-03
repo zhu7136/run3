@@ -13,6 +13,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,10 +38,26 @@ def run():
     parser.add_argument('--resume_sha256', default=None)
     parser.add_argument('--resume_root', default='resume_input')
     parser.add_argument('--explicit_entropy_decay', action='store_true')
+    parser.add_argument('--straight_profile', choices=('baseline', 'yaw_tight'), default='baseline')
     args = parser.parse_args()
     if args.hard_seconds < 300 or not 1 <= args.soft_seconds <= args.hard_seconds - 180:
         raise ValueError('Require >=300 hard seconds and >=180 seconds save/exit reserve')
     started = time.monotonic()
+    child = None
+
+    def hard_stop():
+        # Bound this worker, including setup/validation, not platform lifecycle.
+        if child is not None and child.poll() is None:
+            try:
+                os.killpg(child.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        print('RUN3_WORKER_HARD_DEADLINE ' + str(args.hard_seconds), flush=True)
+        os._exit(124)
+
+    watchdog = threading.Timer(args.hard_seconds, hard_stop)
+    watchdog.daemon = True
+    watchdog.start()
     os.chdir(ROOT)
     output = ROOT / 'outputs' / ('run3_' + args.mode)
     output.mkdir(parents=True, exist_ok=True)
@@ -85,6 +102,7 @@ def run():
         print('RUN3_RESUME_INPUT ' + json.dumps({'sha256': args.resume_sha256, 'bytes': resume_file.stat().st_size}), flush=True)
     if args.explicit_entropy_decay:
         command += ['--run3_explicit_entropy_decay']
+    command += ['--run3_straight_profile', args.straight_profile]
     print('RUN3_START ' + json.dumps({'commit': commit, 'asset_commit': actual_asset_commit, 'command': command, 'worker_hard_seconds': args.hard_seconds}), flush=True)
     env = os.environ.copy()
     # Do not pass personal service tokens down into the training process.
@@ -145,10 +163,12 @@ def run():
         'evaluation_at_3mps_completed': False,
         'resume_checkpoint_sha256': args.resume_sha256,
         'resume_input_unchanged': bool(resume_file),
+        'straight_profile': args.straight_profile,
     }
     (output / 'completion.json').write_text(json.dumps(manifest, indent=2))
     print('RUN3_WORKER_COMPLETE ' + json.dumps(manifest), flush=True)
     print('Remote model upload/download and reload still require independent verification.', flush=True)
+    watchdog.cancel()
 
 
 if __name__ == '__main__':

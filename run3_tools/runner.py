@@ -52,6 +52,7 @@ class BoundedRun3Runner(OnPolicyRunner):
             'tot_time': self.tot_time,
             'global_completed_updates': int(self.current_learning_iteration) + 1,
             'explicit_entropy_schedule': self.entropy_schedule if self.explicit_entropy_decay else None,
+            'straight_profile': getattr(self.env.unwrapped, '_run3_straight_profile', {'profile': 'baseline', 'applied': False}),
         }
         return super().save(path, metadata)
 
